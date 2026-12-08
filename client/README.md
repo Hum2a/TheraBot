@@ -1,4 +1,6 @@
-# Getting Started with Create React App
+# TheraBot client
+
+This folder is the Create React App frontend for [TheraBot](../README.md) (Humza Butt, [Hum2a](https://github.com/Hum2a)). Install, environment variables, and how it talks to the API are documented in the repository README. The scripts below are the Create React App defaults.
 
 This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
 

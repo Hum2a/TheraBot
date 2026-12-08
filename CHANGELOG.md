@@ -1,120 +1,46 @@
 # Changelog
 
-[![Keep a Changelog](https://img.shields.io/badge/Keep%20a%20Changelog-Always-brightgreen)](https://keepachangelog.com)
-[![Semantic Versioning](https://img.shields.io/badge/Semantic%20Versioning-2.0.0-brightgreen)](https://semver.org/)
+All notable changes to TheraBot are documented here.
 
-All notable changes to TheraBot will be documented in this file.
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+The app does not publish a single npm version for the whole repo (`client` is `0.1.0`, `server` is `1.0.0`). Entries below follow git history on `main`. Older marketing changelog text is kept in [docs/archive/previous-changelog.md](docs/archive/previous-changelog.md) and does not match the commits.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+## [Unreleased]
 
-## [Unreleased] 🚧
+### Changed
 
-### Added 🎉
-- Advanced sentiment analysis for better emotional understanding
-- Real-time translation support for 10 new languages
-- Voice interaction capabilities
+- Firebase Admin initialization can use environment configuration or a service-account file, and it reuses an existing Firestore instance (January 2026).
+- OpenAI client setup logs a missing API key, and chat errors distinguish quota problems from invalid keys.
+- Auth middleware returns clearer Firebase token errors.
 
-### Changed 🔄
-- Improved response time by 40%
-- Enhanced UI/UX for mobile devices
-- Updated dependency packages to latest versions
+## [1.0.0-Therababy] - 2025
 
-### Deprecated ⚠️
-- Legacy chat interface (will be removed in 3.0.0)
-- Old authentication method
+Tag `v1.0.0-Therababy` exists on the repository. It is a git tag from `release.sh`, not a separate product release with its own notes.
 
-## [2.1.0] - 2024-01-15 🎯
+## [0.0.1] - 2024-12
 
-### Added 🎉
-- Multi-factor authentication support
-- Dark mode theme
-- Emergency contact feature
-- Conversation export functionality
+Tag `v0.0.1` marks an early snapshot. Work landed on `main` through December 2024 and January 2025 includes:
 
-### Changed 🔄
-- Upgraded OpenAI API integration
-- Improved error handling
-- Enhanced mobile responsiveness
-- Better accessibility features
+### Added
 
-### Fixed 🐛
-- Memory leak in chat component
-- Authentication token refresh issue
-- Mobile keyboard overlay bug
-- Session timeout handling
+- React client (login, dashboard, chat, profile, conversation history, settings, 404) and Express API.
+- Firebase email/password and Google sign-in, with profiles stored in Firestore.
+- Chat sessions: initialize, send, list history, and delete, with Firebase ID tokens on `/chat`.
+- OpenAI replies that follow the user's saved tone, role, and nickname.
+- Settings page for theme, language, accessibility flags, and personalization.
+- Developer page (localhost only) for health, auth, session, and message checks.
+- `GET /health`, Helmet, CORS allow-list, rate limits, HTML sanitization, sessions, and Winston logging.
+- `client/.env.example` and `server/.env.example`.
+- `release.sh` for semver git tags.
+- MIT licence and the first documentation set (README, contributing, security, support, roadmap, governance).
 
-### Security 🔒
-- Implemented rate limiting
-- Enhanced data encryption
-- Added CSRF protection
-- Updated security dependencies
+### Changed
 
-## [2.0.0] - 2023-12-01 🚀
+- Client chat client pointed at the Render API host, with credentials enabled on CORS.
+- SEO and social meta tags in `client/public/index.html`.
+- Input styling on chat, login, profile, and settings.
+- Dependencies including Firebase 11.10.0 and OpenAI SDK 6.15.0.
 
-### Added 🎉
-- Complete UI/UX redesign
-- Real-time chat capabilities
-- User profile customization
-- Conversation history
-- Mood tracking feature
-
-### Changed 🔄
-- Migrated to Next.js framework
-- Updated authentication system
-- Improved API response structure
-- Enhanced error messaging
-
-### Removed 🗑️
-- Legacy PHP backend
-- Deprecated API endpoints
-- Old database schema
-
-### Security 🔒
-- Implemented OAuth 2.0
-- Added API key rotation
-- Enhanced password policies
-
-## [1.9.0] - 2023-09-15 📦
-
-### Added 🎉
-- Initial public release
-- Basic chat functionality
-- User authentication
-- Simple profile management
-
-### Security 🔒
-- Basic SSL implementation
-- Password hashing
-- Rate limiting
-
----
-
-<details>
-<summary>📝 Changelog Format Guide</summary>
-
-### Types of Changes
-- 🎉 `Added` for new features
-- 🔄 `Changed` for changes in existing functionality
-- ⚠️ `Deprecated` for soon-to-be removed features
-- 🗑️ `Removed` for now removed features
-- 🐛 `Fixed` for any bug fixes
-- 🔒 `Security` for vulnerability fixes
-
-</details>
-
----
-
-<details>
-<summary>🔍 Version Numbering Guide</summary>
-
-We follow Semantic Versioning (SemVer):
-- MAJOR version for incompatible API changes
-- MINOR version for backwards-compatible functionality additions
-- PATCH version for backwards-compatible bug fixes
-
-</details>
-
----
-
-*For detailed release notes, please visit our [Releases page](https://github.com/yourusername/TheraBot/releases)* 
+[Unreleased]: https://github.com/Hum2a/TheraBot/compare/v1.0.0-Therababy...HEAD
+[1.0.0-Therababy]: https://github.com/Hum2a/TheraBot/releases/tag/v1.0.0-Therababy
+[0.0.1]: https://github.com/Hum2a/TheraBot/releases/tag/v0.0.1
