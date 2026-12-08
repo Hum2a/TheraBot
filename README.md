@@ -1,294 +1,220 @@
-# TheraBot 🤖
+# TheraBot
 
-<div align="center">
+**A personal mental-health companion: sign in, talk with an OpenAI-backed chatbot, and keep the conversation in Firestore.**
 
-[![Build Status](https://img.shields.io/github/workflow/status/yourusername/TheraBot/CI?style=for-the-badge)](https://github.com/yourusername/TheraBot/actions)
-[![Coverage](https://img.shields.io/codecov/c/github/yourusername/TheraBot?style=for-the-badge)](https://codecov.io/gh/yourusername/TheraBot)
-[![License](https://img.shields.io/github/license/yourusername/TheraBot?style=for-the-badge)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/yourusername/TheraBot?style=for-the-badge)](https://github.com/yourusername/TheraBot/releases)
-[![Stars](https://img.shields.io/github/stars/yourusername/TheraBot?style=for-the-badge)](https://github.com/yourusername/TheraBot/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white)](https://react.dev/)
+[![Node](https://img.shields.io/badge/Node-Express-339933?logo=nodedotjs&logoColor=white)](https://expressjs.com/)
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-4.9.5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-18.2.0-blue?style=for-the-badge&logo=react)](https://reactjs.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-13.4.7-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-API-412991?style=for-the-badge&logo=openai)](https://openai.com/)
+TheraBot is a small full-stack app by [Humza Butt](https://github.com/Hum2a). The browser app is a Create React App client. The API is Express. Accounts use Firebase Authentication (email and password, or Google). Chat replies come from the OpenAI API, and sessions are stored in Cloud Firestore.
 
-<h3>🧠 AI-Powered Mental Health Support Platform</h3>
+This is a personal project, not a clinical service. It does not replace a therapist, and it does not claim HIPAA, SOC 2, or similar compliance.
 
-[Demo](https://therabot.com) • [Documentation](https://docs.therabot.com) • [Contributing](CONTRIBUTING.md) • [Support](SUPPORT.md)
+## Contents
 
-</div>
+- [Features](#features)
+- [Tech stack](#tech-stack)
+- [Getting started](#getting-started)
+- [Scripts](#scripts)
+- [Project structure](#project-structure)
+- [API](#api)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+- [Licence](#licence)
+- [Contact](#contact)
 
----
+## Features
 
-## 🌟 Features
+- Email/password and Google sign-in, with a profile document written to Firestore.
+- Dashboard links for profile, chat, conversation history, and settings.
+- Chat sessions created per user, with messages sent to OpenAI using a tone, role, and nickname stored in settings.
+- Conversation history and the ability to delete a session (the API checks that the session belongs to the signed-in user).
+- Settings for theme, language, chat UI toggles, and personalization (nickname, tone, role).
+- A developer page, shown only when the app is opened on localhost, for checking auth, the health endpoint, session start, and sending a test message.
+- API hardening that is actually in the server: Helmet, CORS allow-list, request size limits, HTML sanitization, rate limits, session cookies, Winston logs, and a `/health` endpoint.
 
-<table>
-<tr>
-<td width="50%">
+The server also has route stubs for OTP (Twilio is configured in `server/config/twilioConfig.js`) and for password reset. Those handlers log an audit event and do not finish the flow.
 
-### Core Capabilities
+## Tech stack
 
-- 🤖 Advanced NLP for emotional understanding
-- 🌍 Real-time translation (20+ languages)
-- 🔒 End-to-end encryption
-- 🎯 Personalized therapy approaches
-- 📊 Progress tracking & analytics
-- 🔄 24/7 continuous learning
-- 🧠 CBT & DBT techniques
-- 🚨 Crisis detection & support
+| Area | What this repo uses |
+| --- | --- |
+| Client | React 19, React Router 7, Create React App (`react-scripts` 5), CSS modules, Axios |
+| Auth and data | Firebase Auth and Cloud Firestore (`firebase` on the client, `firebase-admin` on the server) |
+| API | Express 4, `express-validator`, `helmet`, `cors`, `express-rate-limit`, `sanitize-html`, Winston |
+| Model | OpenAI Node SDK |
+| Optional | Twilio SDK (wired in config; OTP routes are stubs) |
 
-</td>
-<td width="50%">
-
-### Technical Stack
-
-- ⚛️ React 18 with Server Components
-- 📡 WebSocket real-time communication
-- 🔑 JWT authentication & RBAC
-- 🌐 Edge computing deployment
-- 📱 Progressive Web App (PWA)
-- 🔍 Elasticsearch integration
-- 🚀 Redis caching layer
-- 🛡️ HIPAA compliance ready
-
-</td>
-</tr>
-</table>
-
-## 🚀 Quick Start
+## Getting started
 
 ### Prerequisites
 
-```bash
-node >= 18.0.0
-npm >= 9.0.0
-docker >= 24.0.0
-```
+- Node.js 18 or newer
+- npm 9 or newer
+- A Firebase project (Auth and Firestore)
+- An OpenAI API key
 
-### Installation
+Docker is not required. There is no Compose file in this repository.
 
-1. **Clone & Install**
+### Install
+
 ```bash
-git clone https://github.com/yourusername/TheraBot.git
+git clone https://github.com/Hum2a/TheraBot.git
 cd TheraBot
-npm install
+npm install --prefix client
+npm install --prefix server
 ```
 
-2. **Environment Setup**
-```bash
-cp .env.example .env.local
+### Environment variables
 
-# Configure your environment variables
-
-```
-
-3. **Development**
-```bash
-npm run dev
-
-# Visit http://localhost:3000
-
-```
-
-4. **Docker Deployment**
-```bash
-docker compose up -d
-
-# Available at http://localhost:3000
-
-```
-
-## 🏗️ Architecture
-
-```mermaid
-graph TD
-    A[Client] -->|WebSocket| B[API Gateway]
-    B -->|gRPC| C[Auth Service]
-    B -->|gRPC| D[Chat Service]
-    D -->|REST| E[OpenAI API]
-    D -->|Pub/Sub| F[Redis]
-    D -->|Document| G[MongoDB]
-    C -->|Cache| F
-    C -->|Document| G
-```
-
-## 🛠️ Tech Stack
-
-<details>
-<summary>Frontend Technologies</summary>
-
-- **Framework**: Next.js 13 (App Router)
-- **Language**: TypeScript 4.9
-- **State Management**: Zustand + React Query
-- **Styling**: Tailwind CSS + Framer Motion
-- **Testing**: Jest + React Testing Library
-- **Build Tool**: Turborepo
-
-</details>
-
-<details>
-<summary>Backend Services</summary>
-
-- **Runtime**: Node.js (Express)
-- **API**: gRPC + REST
-- **Database**: MongoDB (primary)
-- **Cache**: Redis (distributed)
-- **Search**: Elasticsearch
-- **Message Queue**: RabbitMQ
-
-</details>
-
-<details>
-<summary>DevOps & Infrastructure</summary>
-
-- **CI/CD**: GitHub Actions
-- **Containers**: Docker + Kubernetes
-- **Monitoring**: Prometheus + Grafana
-- **Logging**: ELK Stack
-- **Cloud**: AWS (multi-region)
-- **CDN**: Cloudflare
-
-</details>
-
-## 📊 Performance Metrics
-
-| Metric | Value | Status |
-|--------|-------|--------|
-| Response Time | <100ms | ✅ |
-| Availability | 99.99% | ✅ |
-| Error Rate | <0.01% | ✅ |
-| Concurrent Users | 100k+ | ✅ |
-| Data Encryption | AES-256 | ✅ |
-
-## 🔐 Security
-
-- 🛡️ SOC 2 Type II Certified
-- 🔒 HIPAA Compliant
-- 🌐 GDPR Ready
-- 🔑 2FA Enabled
-- 📝 Security Audit Logs
-- 🚫 DDoS Protection
-- 🔍 Regular Penetration Testing
-- 🔐 Data Encryption at Rest & in Transit
-
-## 🧪 Testing
+Copy the examples and fill them with your own values. Do not commit `.env` files.
 
 ```bash
-
-# Unit Tests
-
-npm run test
-
-# Integration Tests
-
-npm run test:integration
-
-# E2E Tests
-
-npm run test:e2e
-
-# Load Tests
-
-npm run test:load
+cp client/.env.example client/.env
+cp server/.env.example server/.env
 ```
 
-## 📈 API Performance
+**Client** (`client/.env`):
 
-```typescript
-interface APIMetrics {
-  responseTime: '<100ms';
-  throughput: '10k req/s';
-  errorRate: '<0.01%';
-  availability: '99.99%';
-}
+| Variable | Purpose |
+| --- | --- |
+| `REACT_APP_FIREBASE_API_KEY` | Firebase web API key |
+| `REACT_APP_FIREBASE_AUTH_DOMAIN` | Firebase auth domain |
+| `REACT_APP_FIREBASE_PROJECT_ID` | Firebase project id |
+| `REACT_APP_FIREBASE_STORAGE_BUCKET` | Storage bucket |
+| `REACT_APP_FIREBASE_MESSAGING_SENDER_ID` | Messaging sender id |
+| `REACT_APP_FIREBASE_APP_ID` | Firebase app id |
+| `REACT_APP_FIREBASE_MEASUREMENT_ID` | Analytics measurement id (optional) |
+| `API_URL` | Documented as the API origin. `ChatService` currently uses a hard-coded host instead of this variable. |
+| `REACT_APP_STORAGE_KEY` | Key for client-side secure storage |
+| `REACT_APP_SESSION_TIMEOUT` | Idle timeout in milliseconds |
+| `REACT_APP_MAX_LOGIN_ATTEMPTS` | Client login attempt cap |
+| `REACT_APP_ALLOWED_ORIGINS` | Comma-separated origins |
+
+**Server** (`server/.env`):
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | API port. Defaults to `3000`. |
+| `NODE_ENV` | `development` or `production` |
+| `OPENAI_API_KEY` | OpenAI key used by the chat controller |
+| `FIREBASE_PROJECT_ID` | Firebase project id |
+| `FIREBASE_PRIVATE_KEY_PATH` | Path to a Firebase Admin service account JSON file |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_NUMBER` | Twilio credentials (OTP sending is not implemented) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `REDIRECT_URI` | Google OAuth link generated by `authController` |
+| `SESSION_SECRET` | Express session secret |
+| `CORS_ORIGIN` | Listed in the example file. The server allow-list is hard-coded plus `CLIENT_URL`. |
+| `CLIENT_URL` | Extra CORS origin, if set |
+| `JWT_SECRET`, `TOKEN_EXPIRY` | Present in the example file |
+| `RATE_LIMIT_WINDOW`, `RATE_LIMIT_MAX`, `AUTH_RATE_LIMIT_MAX` | Present in the example file. The limiters in `server.js` use fixed windows. |
+| `LOG_LEVEL` | Intended log level. Winston in `server.js` is set to `info`. |
+
+The Create React App dev server and the API both default to port 3000. Start the API with another port so they can run together:
+
+```bash
+PORT=3001 npm run dev --prefix server
 ```
 
-## 🌐 Deployment
+### Run
 
-```yaml
-# kubernetes/production.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: therabot
-spec:
-  replicas: 3
-  selector:
-    matchLabels:
-      app: therabot
-  template:
-    metadata:
-      labels:
-        app: therabot
-    spec:
-      containers:
-      - name: therabot
-        image: therabot:latest
-        ports:
-        - containerPort: 3000
+```bash
+# terminal 1 — API
+PORT=3001 npm run dev --prefix server
+
+# terminal 2 — client (http://localhost:3000)
+npm start --prefix client
 ```
 
-## 🔄 CI/CD Pipeline
+Open `http://localhost:3000`. The app redirects `/` to `/dashboard`. Sign-in is at `/login`. `GET http://localhost:3001/health` returns `{ "status": "ok", "service": "TheraBot API" }` when the API is up.
 
-```mermaid
-graph LR
-    A[Push] -->|Trigger| B[Build]
-    B --> C[Test]
-    C --> D[Lint]
-    D --> E[Security Scan]
-    E --> F[Deploy Staging]
-    F -->|Manual Approval| G[Deploy Production]
+`client/src/services/ChatService.js` calls `https://therabot-9v4b.onrender.com` directly. Point that constant at your local API if you want chat requests to hit the server you just started. That host currently returns 404 from Render, so chat against it will fail until a service is deployed again.
+
+## Scripts
+
+**Client** (`client/package.json`):
+
+| Command | What it does |
+| --- | --- |
+| `npm start --prefix client` | Dev server with hot reload |
+| `npm test --prefix client` | Jest via Create React App (`client/src/App.test.js`, `setupTests.js`) |
+| `npm run build --prefix client` | Production build in `client/build` |
+| `npm run eject --prefix client` | One-way eject of Create React App config |
+
+**Server** (`server/package.json`):
+
+| Command | What it does |
+| --- | --- |
+| `npm start --prefix server` | `node server.js` |
+| `npm run dev --prefix server` | `nodemon server.js` |
+| `npm test --prefix server` | Placeholder script that exits with an error |
+
+**Releases:** `./release.sh` creates and pushes a semver git tag (`--major`, `--minor`, `--patch`, `--set-tag`, `--name`, `--current`, `--force`). It talks to `origin`. Read the script before running it.
+
+## Project structure
+
+```
+TheraBot/
+├── client/                  # Create React App
+│   ├── public/              # Icons, manifest, index.html
+│   └── src/
+│       ├── components/pages/    # Login, dashboard, chat, history, profile, settings, developer, 404
+│       ├── components/widgets/  # Chat widget
+│       ├── components/ui/       # Navbar
+│       ├── firebase/            # Client Firebase init
+│       ├── navigation/          # React Router routes
+│       ├── services/            # Chat HTTP client
+│       └── utils/               # Axios instance and helpers
+├── server/
+│   ├── config/              # Firebase Admin, OpenAI, Twilio
+│   ├── controllers/         # Auth, chat, OTP
+│   ├── middleware/          # Auth, validation, logging, security
+│   ├── routes/              # /auth, /otp, /chat
+│   └── server.js            # Express app, /health, static client/build
+├── docs/                    # Architecture, development, deployment
+├── release.sh
+└── LICENSE                  # MIT
 ```
 
-## 📚 Documentation
+## API
 
-- [API Reference](docs/api.md)
-- [Architecture Guide](docs/architecture.md)
-- [Deployment Guide](docs/deployment.md)
-- [Security Practices](docs/security.md)
-- [Contributing Guide](CONTRIBUTING.md)
-- [Code of Conduct](CODE_OF_CONDUCT.md)
+All chat routes expect `Authorization: Bearer <Firebase ID token>`.
 
-## 🤝 Contributing
+| Method | Path | Role |
+| --- | --- | --- |
+| `GET` | `/health` | Liveness check, no auth |
+| `GET` | `/auth/google` | Redirect to the Google OAuth URL built in `authController` |
+| `GET` | `/auth/callback` | Google OAuth callback |
+| `POST` | `/auth/logout` | Destroys the Express session |
+| `POST` | `/chat/initialize-session` | Creates an empty Firestore conversation |
+| `POST` | `/chat/webhook` | Body: `Body`, `From`, `sessionId`. Returns the model reply |
+| `GET` | `/chat/history` | Conversations for the signed-in user |
+| `DELETE` | `/chat/session/:sessionId` | Deletes that user's session |
 
-We welcome contributions! Please see our [Contributing Guide](CONTRIBUTING.md) for details.
+`POST /auth/login`, `POST /auth/register`, password-reset routes, and `POST /otp/send` / `POST /otp/verify` validate input and write an audit log. They do not complete registration, login, reset, or SMS delivery. The UI signs in with the Firebase client SDK instead.
 
-<table>
-<tr>
-<td>
+In production the server serves `client/build` and falls back to `index.html` for unknown GET paths.
 
-### Good First Issues
+## Deployment
 
-- 🐛 Bug fixes
-- 📝 Documentation
-- 🎨 UI/UX improvements
-- ✨ Feature requests
+The server allow-list includes `https://therabot-site.onrender.com` and `https://therabot-9v4b.onrender.com`. Both hosts responded with Render's "no server" 404 when this README was written, so there is no live site to link.
 
-</td>
-<td>
+To run it yourself on a host:
 
-### Major Contributions
+1. Build the client: `npm run build --prefix client`.
+2. Set the server environment variables, including Firebase Admin credentials and `OPENAI_API_KEY`.
+3. Start with `npm start --prefix server`. The process reads `PORT` (Render sets this).
+4. Put the client origin in `CLIENT_URL` so CORS accepts it. The browser's Firebase config must use the same project as Admin.
 
-- 🏗️ Architecture changes
-- 🚀 Performance improvements
-- 🔒 Security enhancements
-- 🌐 Internationalization
+See [docs/deployment.md](docs/deployment.md).
 
-</td>
-</tr>
-</table>
+## Contributing
 
-## 📄 License
+Issues and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Security reports go through [SECURITY.md](SECURITY.md), not public issues.
 
-TheraBot is licensed under the [MIT License](LICENSE).
+## Licence
 
----
+[MIT](LICENSE). Copyright (c) 2024 TheraBot.
 
-<div align="center">
+## Contact
 
-**[Website](https://therabot.com)** • **[Documentation](https://docs.therabot.com)** • **[Blog](https://blog.therabot.com)** • **[Twitter](https://twitter.com/therabot)**
-
-Made with ❤️ by the TheraBot Team
-
-</div>
+Humza Butt — GitHub [@Hum2a](https://github.com/Hum2a) — repository [Hum2a/TheraBot](https://github.com/Hum2a/TheraBot).
